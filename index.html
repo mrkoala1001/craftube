@@ -12,9 +12,10 @@
         rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Konfigurasi tema gelap, font utama (Inter), dan palet warna brand untuk Tailwind CSS -->
     <script>
         tailwind.config = {
-            darkMode: 'class',
+            darkMode: 'class', // Menggunakan class 'dark' pada elemen <html> untuk mode gelap
             theme: {
                 extend: {
                     fontFamily: {
@@ -34,7 +35,7 @@
         }
     </script>
     <style>
-        /* Kustomisasi Scrollbar */
+        /* Kustomisasi tampilan scrollbar agar lebih tipis dan selaras dengan tema ungu */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -53,6 +54,7 @@
             background: rgba(139, 92, 246, 0.6);
         }
 
+        /* Status aktif untuk tombol Role dan tombol Chip Jenis Kebutuhan Konten */
         .chip-active {
             background-color: #7c3aed !important;
             color: #ffffff !important;
@@ -105,7 +107,7 @@
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- Pilih Role -->
+        <!-- Bagian Pilih Role: Menentukan daftar opsi visual & preset yang tampil di Card 2 -->
         <section class="mb-6">
             <div class="flex items-center justify-between mb-3">
                 <h2
@@ -357,7 +359,7 @@
                     </h3>
 
                     <div class="space-y-4">
-                        <!-- Pilihan Visual Khusus Role -->
+                        <!-- Pilihan Visual Khusus Role: Dirender otomatis oleh JS sesuai role yang dipilih -->
                         <div>
                             <div class="flex items-center justify-between mb-2">
                                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -370,7 +372,7 @@
                             <div id="roleVisualPresets" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
                         </div>
 
-                        <!-- Gaya Visual -->
+                        <!-- Pilihan Gaya Visual (Isi <option> diperbarui otomatis sesuai Role aktif) -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Gaya
                                 Desain / Render</label>
@@ -646,11 +648,13 @@
     </div>
 
     <script>
-        // State Aplikasi
+        // =========================================================================
+        // 1. STATE APLIKASI & REFERENSI ELEMEN DOM
+        // =========================================================================
         let selectedAssetType = "viral YouTube/Reels thumbnail design, high click-through rate";
-        const STORAGE_KEY = "promptcraft_marketing_history_v1";
+        const STORAGE_KEY = "promptcraft_marketing_history_v1"; // Kunci penyimpanan riwayat di localStorage
 
-        // Element References
+        // Kumpulan referensi elemen HTML agar mudah diakses tanpa query berulang
         const els = {
             subject: document.getElementById('subjectInput'),
             textInImg: document.getElementById('textInImageInput'),
@@ -692,7 +696,10 @@
             toastMsg: document.getElementById('toastMsg')
         };
 
-        // Fungsi Menampilkan Notifikasi Toast (Tanpa alert)
+        /**
+         * Menampilkan notifikasi toast melayang di bagian bawah layar.
+         * @param {string} message - Pesan singkat yang ingin ditampilkan ke pengguna.
+         */
         function showToast(message) {
             els.toastMsg.textContent = message;
             els.toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
@@ -701,7 +708,14 @@
             }, 2200);
         }
 
-        // Fungsi Utama Meracik Prompt
+        // =========================================================================
+        // 2. MESIN PERACIK PROMPT UTAMA
+        // =========================================================================
+
+        /**
+         * Membaca seluruh nilai input formulir, menyusun prompt AI dalam bahasa Inggris,
+         * lalu menampilkannya ke area output (mendukung mode 1 gambar maupun multi-slide carousel).
+         */
         function generatePrompt() {
             const subject = els.subject.value.trim() || "[tulis nama produk atau subjek Anda]";
             const textInImg = els.textInImg.value.trim();
@@ -714,6 +728,7 @@
             const ratio = els.ratio.value;
             const hasCopySpace = els.copySpace.checked;
 
+            // Tampilkan panel pengaturan lanjutan Carousel jika jenis aset mengandung kata "carousel"
             const isCarousel = selectedAssetType.toLowerCase().includes("carousel");
             if (isCarousel) {
                 els.carouselBox.classList.remove('hidden');
@@ -721,28 +736,27 @@
                 els.carouselBox.classList.add('hidden');
             }
 
+            // Susun komponen dasar visual (gaya, sudut kamera, latar, pencahayaan)
             let baseParts = [];
-
-            // Pembuka
             baseParts.push(`${style}`);
             baseParts.push(angle);
             baseParts.push(bg);
             baseParts.push(lighting);
 
-            // Warna
+            // Tambahkan palet warna dominan jika diisi oleh pengguna
             if (color) {
                 baseParts.push(`${color} color palette`);
             }
 
-            // Ruang Kosong untuk Copywriting
+            // Tambahkan instruksi ruang kosong (negative space) untuk teks/logo di Canva/Photoshop
             if (hasCopySpace) {
                 baseParts.push("clean composition with generous negative space for ad copy and logo placement");
             }
 
-            // Booster Kualitas Komersial
+            // Booster kualitas komersial agar hasil generasi AI tajam dan detail
             baseParts.push("professional digital marketing quality, sharp focus, ultra-detailed, high resolution 8k, visually striking");
 
-            // Suffix Target AI
+            // Tentukan akhiran parameter sesuai platform AI yang dipilih
             let suffix = "";
             if (target === "midjourney") {
                 suffix = ` --ar ${ratio} --v 6.1 --style raw`;
@@ -757,6 +771,7 @@
                 els.negBox.classList.add('hidden');
             }
 
+            // Cek apakah menghasilkan 1 gambar tunggal atau beberapa slide carousel
             const totalSlides = isCarousel ? parseInt(els.slideCount.value, 10) : 1;
 
             if (totalSlides > 1) {
@@ -886,10 +901,13 @@
             return slides;
         }
 
-        // Salin 1 Slide Spesifik
-        window.copySingleSlide = function (index) {
-            if (!window._currentCarouselSlides || !window._currentCarouselSlides[index]) return;
-            const slide = window._currentCarouselSlides[index];
+        /**
+         * Menyalin prompt untuk satu slide tertentu pada mode Carousel Multi-Slide.
+         * @param {number} idx - Indeks slide di array window._currentCarouselSlides.
+         */
+        window.copySingleSlide = function (idx) {
+            const slide = window._currentCarouselSlides && window._currentCarouselSlides[idx];
+            if (!slide) return;
             const temp = document.createElement('textarea');
             temp.value = slide.prompt;
             document.body.appendChild(temp);
@@ -899,10 +917,19 @@
             showToast(`${slide.label} disalin!`);
         };
 
-        // Konfigurasi Role & Pilihan Visual Masing-Masing Role
-        let activeRole = 'clipper';
-        let activeVisualId = null;
+        // =========================================================================
+        // 3. KONFIGURASI ROLE & PILIHAN VISUAL MASING-MASING ROLE
+        // =========================================================================
+        let activeRole = 'clipper';    // Role bawaan saat halaman pertama kali dibuka
+        let activeVisualId = null;     // ID preset visual yang sedang aktif pada role tersebut
 
+        /**
+         * Peta konfigurasi untuk setiap Role.
+         * Setiap Role memiliki:
+         * - defaultAsset, defaultRatio, defaultCopySpace, subjectPlaceholder
+         * - styles, backgrounds, lightings, angles (daftar opsi dropdown visual yang berbeda tiap role)
+         * - visualPresets (3 kartu preset visual 1-klik khusus untuk role tersebut)
+         */
         const ROLE_CONFIGS = {
             edukator: {
                 name: "Content Creator / Edukator",
@@ -1381,7 +1408,12 @@
             }
         };
 
-        // Helper isi <select> sesuai daftar opsi Role
+        /**
+         * Mengisi ulang elemen <select> dengan daftar opsi visual milik Role yang dipilih.
+         * @param {HTMLSelectElement} selectEl - Elemen dropdown target.
+         * @param {Array<{value: string, label: string}>} options - Daftar opsi visual.
+         * @param {string} [selectedValue] - Nilai opsi yang ingin langsung dipilih.
+         */
         function populateSelect(selectEl, options, selectedValue) {
             selectEl.innerHTML = options.map(opt =>
                 `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`
@@ -1391,7 +1423,10 @@
             }
         }
 
-        // Render Pilihan Visual Khusus Role
+        /**
+         * Merender kartu-kartu "Pilihan Visual Role" di dalam Card 2 sesuai role aktif.
+         * @param {string} roleKey - Kunci role pada ROLE_CONFIGS.
+         */
         function renderRoleVisualPresets(roleKey) {
             const config = ROLE_CONFIGS[roleKey];
             const container = document.getElementById('roleVisualPresets');
@@ -1415,30 +1450,35 @@
             }).join('');
         }
 
-        // Pilih Role & Muat Pilihan Visualnya
+        /**
+         * Mengaktifkan Role tertentu, memperbarui seluruh opsi dropdown visual di Card 2,
+         * serta menerapkan preset visual pertama milik Role tersebut.
+         * @param {string} roleKey - Kunci role yang dipilih.
+         * @param {boolean} [silent=false] - Jika true, tidak menampilkan notifikasi toast.
+         */
         window.selectRole = function (roleKey, silent = false) {
             const config = ROLE_CONFIGS[roleKey];
             if (!config) return;
 
             activeRole = roleKey;
 
-            // Update tombol Role aktif
+            // Sorot tombol Role yang sedang aktif dan perbarui atribut aksesibilitas
             document.querySelectorAll('#roleGroup .role-btn').forEach(btn => {
                 const isMatch = btn.dataset.role === roleKey;
                 btn.classList.toggle('chip-active', isMatch);
                 btn.setAttribute('aria-checked', isMatch ? 'true' : 'false');
             });
 
-            // Perbarui opsi visual di Card 2 sesuai Role
+            // Perbarui opsi Gaya, Latar, Pencahayaan, dan Sudut Kamera sesuai Role
             populateSelect(els.style, config.styles);
             populateSelect(els.bg, config.backgrounds);
             populateSelect(els.lighting, config.lightings);
             populateSelect(els.angle, config.angles);
 
-            // Update placeholder subjek
+            // Ubah placeholder input subjek agar relevan dengan Role
             els.subject.placeholder = config.subjectPlaceholder;
 
-            // Terapkan visual preset pertama milik role tersebut sebagai default
+            // Terapkan preset visual pertama milik Role sebagai setelan awal
             const firstVisual = config.visualPresets[0];
             if (firstVisual) {
                 applyRoleVisual(roleKey, firstVisual.id, true);
@@ -1456,7 +1496,12 @@
             }
         };
 
-        // Terapkan Pilihan Visual dari Role Aktif
+        /**
+         * Menerapkan salah satu preset visual milik Role ke seluruh form dan meracik ulang prompt.
+         * @param {string} roleKey - Kunci role pemilik preset visual.
+         * @param {string} visualId - ID preset visual yang diklik.
+         * @param {boolean} [fromRoleSwitch=false] - Menandakan dipanggil otomatis saat pindah role.
+         */
         window.applyRoleVisual = function (roleKey, visualId, fromRoleSwitch = false) {
             const config = ROLE_CONFIGS[roleKey];
             if (!config) return;
@@ -1489,7 +1534,14 @@
             }
         };
 
-        // Helper set chip active
+        // =========================================================================
+        // 4. EVENT LISTENER FORMULIR & AKSI PENGGUNA
+        // =========================================================================
+
+        /**
+         * Menandai tombol chip Jenis Kebutuhan Konten yang sedang aktif.
+         * @param {string} val - Nilai data-val dari chip yang dipilih.
+         */
         function setChip(val) {
             selectedAssetType = val;
             document.querySelectorAll('#assetTypeGroup .chip-btn').forEach(btn => {
@@ -1552,7 +1604,11 @@
             showToast("Formulir direset");
         });
 
-        // --- MANAJEMEN RIWAYAT (LOCALSTORAGE) ---
+        // =========================================================================
+        // 5. MANAJEMEN RIWAYAT PROMPT (LOCALSTORAGE)
+        // =========================================================================
+
+        /** Mengambil daftar riwayat prompt dari localStorage browser. */
         function getHistory() {
             try {
                 return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -1561,6 +1617,7 @@
             }
         }
 
+        /** Menyimpan prompt yang sedang tampil ke dalam riwayat (maksimal 30 item). */
         function saveToHistory() {
             const promptText = els.output.value.trim();
             if (!promptText) return;
@@ -1579,6 +1636,7 @@
             showToast("Disimpan ke riwayat!");
         }
 
+        /** Memperbarui jumlah badge dan isi daftar riwayat pada drawer modal. */
         function updateHistoryUI() {
             const history = getHistory();
             els.historyBadge.textContent = history.length;
@@ -1611,6 +1669,7 @@
             `).join('');
         }
 
+        /** Menyalin ulang prompt dari salah satu item riwayat berdasarkan ID. */
         window.copyHistoryPrompt = function (id) {
             const item = getHistory().find(i => i.id === id);
             if (!item) return;
@@ -1623,12 +1682,14 @@
             showToast("Prompt dari riwayat disalin!");
         };
 
+        /** Menghapus satu item riwayat berdasarkan ID dan memperbarui UI. */
         window.deleteHistoryItem = function (id) {
             const history = getHistory().filter(i => i.id !== id);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
             updateHistoryUI();
         };
 
+        /** Mengamankan teks dari karakter HTML berbahaya sebelum dirender ke DOM (anti-XSS). */
         function escapeHtml(str) {
             return str.replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
@@ -1642,17 +1703,17 @@
             showToast("Semua riwayat dihapus");
         });
 
-        // Modal Drawer Toggle
+        // Buka/tutup panel modal riwayat
         els.openHistoryBtn.addEventListener('click', () => els.historyModal.classList.remove('hidden'));
         els.closeHistoryBtn.addEventListener('click', () => els.historyModal.classList.add('hidden'));
         els.historyBackdrop.addEventListener('click', () => els.historyModal.classList.add('hidden'));
 
-        // Theme Toggle
+        // Ganti tema gelap / terang
         els.themeToggle.addEventListener('click', () => {
             document.documentElement.classList.toggle('dark');
         });
 
-        // Inisialisasi Awal
+        // Inisialisasi awal saat seluruh halaman selesai dimuat
         window.onload = () => {
             selectRole(activeRole, true);
             updateHistoryUI();
