@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PromptCraft Marketing - AI Image Prompt Builder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.6);
+        }
+
+        .chip-active {
+            background-color: #7c3aed !important;
+            color: #ffffff !important;
+            border-color: #7c3aed !important;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header / Navbar -->
+    <header
+        class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-lg shadow-violet-500/30">
+                    <i class="ph-bold ph-sparkle text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight">PromptCraft <span
+                            class="text-violet-600 dark:text-violet-400">Studio</span></h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">For Founders, Influencers,
+                        Clippers & Personal Branding</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Toggle Tema Gelap/Terang -->
+                <button id="themeToggle"
+                    class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                    title="Ganti Tema">
+                    <i class="ph-bold ph-sun text-lg hidden dark:block"></i>
+                    <i class="ph-bold ph-moon text-lg block dark:hidden"></i>
+                </button>
+                <!-- Tombol Riwayat -->
+                <button id="openHistoryBtn"
+                    class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm font-medium">
+                    <i class="ph-bold ph-clock-counter-clockwise text-lg"></i>
+                    <span class="hidden sm:inline">Riwayat</span>
+                    <span id="historyBadge"
+                        class="bg-violet-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Pilih Role -->
+        <section class="mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2
+                    class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <i class="ph-fill ph-user-circle text-violet-500 text-sm"></i> Pilih Role
+                </h2>
+                <button id="resetFormBtn"
+                    class="text-xs font-medium text-rose-500 hover:text-rose-600 flex items-center gap-1">
+                    <i class="ph ph-arrows-counter-clockwise"></i> Reset Form
+                </button>
+            </div>
+            <div id="roleGroup" role="radiogroup" aria-label="Pilih Role"
+                class="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                <button type="button" role="radio" aria-checked="false" data-role="edukator"
+                    onclick="selectRole('edukator')"
+                    class="role-btn shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-500 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
+                    <span>📚</span> Content Creator / Edukator
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-role="berita"
+                    onclick="selectRole('berita')"
+                    class="role-btn shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-500 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
+                    <span>📰</span> Media / Portal Berita
+                </button>
+                <button type="button" role="radio" aria-checked="true" data-role="clipper"
+                    onclick="selectRole('clipper')"
+                    class="role-btn chip-active shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-500 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
+                    <span>🎬</span> Clipper / Shorts & Reels
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-role="branding"
+                    onclick="selectRole('branding')"
+                    class="role-btn shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-500 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
+                    <span>🧑‍💼</span> Personal Branding / Founder
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-role="influencer"
+                    onclick="selectRole('influencer')"
+                    class="role-btn shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-500 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
+                    <span>✨</span> Lifestyle Influencer
+                </button>
+                <button type="button" role="radio" aria-checked="false" data-role="pengusaha"
+                    onclick="selectRole('pengusaha')"
+                    class="role-btn shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-500 text-xs font-semibold flex items-center gap-2 transition shadow-sm">
+                    <span>🧴</span> Pengusaha / Brand Produk
+                </button>
+            </div>
+        </section>
+
+        <!-- Grid 2 Kolom (PC) / 1 Kolom (Mobile) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Kolom Kiri: Form Builder (7 kolom di PC) -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- Card 1: Informasi Dasar & Subjek -->
+                <div
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <h3 class="font-bold text-sm mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
+                        <span
+                            class="w-6 h-6 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs">1</span>
+                        Jenis Aset & Subjek Utama
+                    </h3>
+
+                    <div class="space-y-4">
+                        <!-- Jenis Desain -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Jenis
+                                Kebutuhan Konten</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="assetTypeGroup">
+                                <button type="button"
+                                    data-val="viral YouTube/Reels thumbnail design, high click-through rate"
+                                    class="chip-btn chip-active px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Thumbnail
+                                    / Cover Clipper</button>
+                                <button type="button" data-val="aesthetic personal branding portrait for social media"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Foto
+                                    Personal Branding</button>
+                                <button type="button" data-val="modern commercial advertising poster"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Poster
+                                    Iklan / Promo</button>
+                                <button type="button" data-val="high-converting e-commerce product photography"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Foto
+                                    Produk Jualan</button>
+                                <button type="button"
+                                    data-val="modern educational Instagram carousel slide design, clean infographic layout"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Carousel
+                                    Edukasi</button>
+                                <button type="button"
+                                    data-val="editorial breaking news and information Instagram carousel slide design, bold headline layout"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Carousel
+                                    Berita / Info</button>
+                                <button type="button"
+                                    data-val="minimalist aesthetic quote Instagram carousel slide, elegant typography background"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Carousel
+                                    Quotes</button>
+                                <button type="button" data-val="minimalist Instagram carousel cover slide"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Cover
+                                    Carousel IG</button>
+                                <button type="button" data-val="authentic Gen-Z influencer lifestyle photography"
+                                    class="chip-btn px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium text-left transition">Konten
+                                    Influencer / UGC</button>
+                            </div>
+                        </div>
+
+                        <!-- Pengaturan Jumlah Slide (Muncul otomatis saat pilih Carousel) -->
+                        <div id="carouselOptionsBox"
+                            class="hidden p-4 rounded-xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/60 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <label for="slideCountSelect"
+                                        class="block text-xs font-bold text-violet-800 dark:text-violet-300">
+                                        📑 Mode Carousel Multi-Slide Aktif
+                                    </label>
+                                    <p class="text-[11px] text-violet-600/80 dark:text-violet-300/70">Atur strategi
+                                        penempatan gambar, tipografi, hook, gaya bahasa, & CTA.</p>
+                                </div>
+                                <select id="slideCountSelect"
+                                    class="shrink-0 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-violet-300 dark:border-violet-700 text-xs font-bold text-violet-700 dark:text-violet-300 outline-none">
+                                    <option value="1">1 Slide (Cover Saja)</option>
+                                    <option value="3">3 Slide (Cover, Isi, CTA)</option>
+                                    <option value="5" selected>5 Slide (Lengkap)</option>
+                                    <option value="7">7 Slide (Deep Dive)</option>
+                                </select>
+                            </div>
+
+                            <!-- Pengaturan Detail Strategi Carousel -->
+                            <div
+                                class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-violet-200/70 dark:border-violet-800/50">
+                                <div>
+                                    <label for="imgPlacementSelect"
+                                        class="block text-[11px] font-semibold text-violet-900 dark:text-violet-200 mb-1">Gambar
+                                        Ditempatkan di Slide?</label>
+                                    <select id="imgPlacementSelect"
+                                        class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 text-xs outline-none">
+                                        <option value="all">Semua Slide (Visual Konsisten)</option>
+                                        <option value="cover_cta">Hanya Slide Cover & Penutup (CTA)</option>
+                                        <option value="cover_only">Hanya Slide 1 (Cover Utama)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="imgPositionSelect"
+                                        class="block text-[11px] font-semibold text-violet-900 dark:text-violet-200 mb-1">Posisi
+                                        Gambar di Kanvas</label>
+                                    <select id="imgPositionSelect"
+                                        class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 text-xs outline-none">
+                                        <option value="bottom">Di Bawah (Teks di Atas)</option>
+                                        <option value="top">Di Atas (Teks di Bawah)</option>
+                                        <option value="center">Di Tengah (Background / Focal)</option>
+                                        <option value="split">Di Samping Kanan (Split Layout)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="typoSelect"
+                                        class="block text-[11px] font-semibold text-violet-900 dark:text-violet-200 mb-1">Jenis
+                                        Tipografi (Font)</label>
+                                    <select id="typoSelect"
+                                        class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 text-xs outline-none">
+                                        <option value="Bold Sans-Serif (Inter / Montserrat ExtraBold) + Clean Body">Bold
+                                            Sans-Serif (Modern & Tegas)</option>
+                                        <option value="Editorial Serif (Playfair Display) + Minimalist Sans">Editorial
+                                            Serif (Elegan & Berita)</option>
+                                        <option value="Modern Geometric (Plus Jakarta Sans / Poppins)">Geometric Sans
+                                            (Clean & Edukasi)</option>
+                                        <option value="Condensed Impact (Bebas Neue / Anton) + Clean Sans">Impact
+                                            Condensed (Hook Keras)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="toneSelect"
+                                        class="block text-[11px] font-semibold text-violet-900 dark:text-violet-200 mb-1">Gaya
+                                        Penyampaian (Tone)</label>
+                                    <select id="toneSelect"
+                                        class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 text-xs outline-none">
+                                        <option value="Santai, Relatable & Conversational (Gen-Z Friendly)">Santai &
+                                            Relatable (Gen-Z)</option>
+                                        <option value="Tegas, Otoritatif & Profesional">Tegas & Profesional (Authority)
+                                        </option>
+                                        <option value="Storytelling Emosional & Menginspirasi">Storytelling (Bikin Betah
+                                            Baca)</option>
+                                        <option value="To-The-Point, Singkat & Padat Daging">To-The-Point (Edukasi
+                                            Cepat)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="hookModeSelect"
+                                        class="block text-[11px] font-semibold text-violet-900 dark:text-violet-200 mb-1">Mode
+                                        Hook (Slide 1)</label>
+                                    <select id="hookModeSelect"
+                                        class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 text-xs outline-none">
+                                        <option value="Pertanyaan Menohok (Pain Point / Relate)">Pertanyaan Menohok
+                                        </option>
+                                        <option value="Angka / Listicle (Contoh: 5 Cara, 3 Kesalahan)">Angka / Listicle
+                                        </option>
+                                        <option value="Fakta Mengejutkan / Kontroversial">Fakta Mengejutkan (Unpopular
+                                            Opinion)</option>
+                                        <option value="Bold Statement (Kalimat Singkat Ngena)">Bold Statement (Tegas)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="ctaModeSelect"
+                                        class="block text-[11px] font-semibold text-violet-900 dark:text-violet-200 mb-1">Mode
+                                        CTA (Slide Terakhir)</label>
+                                    <select id="ctaModeSelect"
+                                        class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-700 text-xs outline-none">
+                                        <option value="Save & Share ke Teman yang Butuh">Save & Share (Boost Reach)
+                                        </option>
+                                        <option value="Komen Kata Kunci (Trigger DM / Diskusi)">Komen Kata Kunci (Boost
+                                            Engagement)</option>
+                                        <option value="Follow untuk Part 2 & Insight Harian">Follow untuk Part 2 (Grow
+                                            Followers)</option>
+                                        <option value="Klik Link di Bio / DM untuk Konsultasi">Klik Link di Bio
+                                            (Konversi Jualan)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input Subjek Produk -->
+                        <div>
+                            <label for="subjectInput"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                                Deskripsi Produk / Subjek Utama <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="subjectInput"
+                                placeholder="Contoh: botol serum wajah kaca bening dengan tetesan air, atau burger keju leleh..."
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none text-sm transition">
+                            <p class="text-[11px] text-slate-400 mt-1">Tips: Boleh tulis dalam Bahasa Indonesia atau
+                                Inggris. Semakin detail objeknya, semakin bagus hasilnya.</p>
+                        </div>
+
+                        <!-- Teks di dalam Gambar (Opsional, cocok untuk Ideogram / Flux / DALL-E 3) -->
+                        <div>
+                            <label for="textInImageInput"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                                Teks / Judul di Poster (Opsional)
+                            </label>
+                            <input type="text" id="textInImageInput"
+                                placeholder='Contoh: "DISKON 50%" atau "NEW ARRIVAL"'
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none text-sm transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Gaya Visual & Latar Belakang -->
+                <div
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <h3 class="font-bold text-sm mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
+                        <span
+                            class="w-6 h-6 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs">2</span>
+                        Gaya Visual, Latar & Pencahayaan
+                    </h3>
+
+                    <div class="space-y-4">
+                        <!-- Pilihan Visual Khusus Role -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                                    Pilihan Visual Role: <span id="activeRoleName"
+                                        class="text-violet-600 dark:text-violet-400 font-bold">Clipper / Shorts &
+                                        Reels</span>
+                                </label>
+                                <span class="text-[11px] text-slate-400">Klik untuk terapkan preset visual</span>
+                            </div>
+                            <div id="roleVisualPresets" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                        </div>
+
+                        <!-- Gaya Visual -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Gaya
+                                Desain / Render</label>
+                            <select id="styleSelect"
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-violet-500 outline-none">
+                                <option value="ultra-realistic commercial photography, shot on DSLR 85mm lens">
+                                    Fotorealistis Studio (DSLR 85mm)</option>
+                                <option value="sleek 3D product render, Octane Render, Cinema 4D style">3D Render Modern
+                                    (Cinema 4D / Octane)</option>
+                                <option value="luxury high-end aesthetic, premium branding, sophisticated">Mewah &
+                                    Elegan (Luxury High-End)</option>
+                                <option value="bold pop art style, vibrant energetic colors, dynamic composition">Pop
+                                    Art / Berani & Ceria</option>
+                                <option value="clean minimalist modern Scandinavian design, lots of negative space">
+                                    Minimalis Bersih (Banyak Ruang Kosong)</option>
+                                <option value="futuristic cyberpunk neon aesthetic, glossy metallic surfaces">Futuristik
+                                    & Neon</option>
+                                <option value="flat vector graphic illustration, modern corporate design">Ilustrasi
+                                    Vektor Modern</option>
+                            </select>
+                        </div>
+
+                        <!-- Latar Belakang & Komposisi -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Latar
+                                    Belakang (Background)</label>
+                                <select id="bgSelect"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                    <option value="on a smooth marble podium with water ripples and fresh leaves">Podium
+                                        Marmer & Alam</option>
+                                    <option value="clean solid pastel studio backdrop with subtle soft shadows">Studio
+                                        Polos Pastel</option>
+                                    <option value="dramatic dark moody background with floating dust particles">Gelap
+                                        Dramatis (Moody)</option>
+                                    <option value="floating in mid-air with dynamic splash of liquid and ingredients">
+                                        Melayang + Cipratan Dinamis</option>
+                                    <option value="wooden rustic table with warm cozy cafe ambiance">Meja Kayu Hangat
+                                        (Cafe)</option>
+                                    <option value="vibrant gradient geometric shapes and abstract podium">Geometris &
+                                        Gradien Abstrak</option>
+                                    <option value="urban street background with shallow depth of field bokeh">Jalanan
+                                        Kota (Bokeh)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Pencahayaan
+                                    (Lighting)</label>
+                                <select id="lightingSelect"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                    <option value="soft studio lighting, rim light, natural reflections">Studio Lembut &
+                                        Rim Light</option>
+                                    <option value="golden hour warm sunlight casting long aesthetic shadows">Golden Hour
+                                        (Sore Hangat)</option>
+                                    <option value="dramatic cinematic lighting, high contrast, chiaroscuro">Sinematik
+                                        Kontras Tinggi</option>
+                                    <option value="bright even commercial lighting, crisp and clear">Terang Merata
+                                        (Komersial)</option>
+                                    <option value="vibrant neon glow, colorful edge lighting">Cahaya Neon Berwarna
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Skema Warna & Sudut Kamera -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Palet
+                                    Warna Dominan</label>
+                                <input type="text" id="colorInput" placeholder="Contoh: emas dan hitam, pastel pink..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Sudut
+                                    Kamera (Angle)</label>
+                                <select id="angleSelect"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                    <option value="eye-level hero shot">Sejajar Mata (Hero Shot)</option>
+                                    <option value="low-angle shot making the product look grand and heroic">Low Angle
+                                        (Produk Terlihat Megah)</option>
+                                    <option value="top-down flat lay photography">Top-Down / Flat Lay (Dari Atas)
+                                    </option>
+                                    <option value="macro close-up shot highlighting fine textures and details">Macro
+                                        Close-Up (Detail Tekstur)</option>
+                                    <option value="isometric 3/4 view">Isometrik 3/4 View</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Target Platform AI & Rasio -->
+                <div
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+                    <h3 class="font-bold text-sm mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
+                        <span
+                            class="w-6 h-6 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs">3</span>
+                        Pengaturan AI & Rasio Gambar
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Target
+                                AI Generator</label>
+                            <select id="aiTargetSelect"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                <option value="midjourney">Midjourney v6.1 (Dengan Parameter --ar)</option>
+                                <option value="universal">Universal (Flux / DALL-E 3 / Ideogram)</option>
+                                <option value="sd">Stable Diffusion / Leonardo AI (+ Negative)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Rasio
+                                Aspek (Ukuran)</label>
+                            <select id="ratioSelect"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                                <option value="9:16">9:16 (TikTok / Reels / Shorts - Clipper)</option>
+                                <option value="4:5">4:5 (Feed IG Portrait - Personal Branding)</option>
+                                <option value="16:9">16:9 (Thumbnail YouTube / Podcast)</option>
+                                <option value="1:1">1:1 (Katalog / Feed Kotak)</option>
+                                <option value="2:3">2:3 (Poster Cetak / Pinterest)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center gap-2">
+                        <input type="checkbox" id="copySpaceCheck" checked class="w-4 h-4 rounded accent-violet-600">
+                        <label for="copySpaceCheck"
+                            class="text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+                            Sertakan ruang kosong (<i>negative space</i>) untuk menambahkan teks/logo di Canva/Photoshop
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Kolom Kanan: Output Prompt (5 kolom di PC, Sticky) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+
+                <div
+                    class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-violet-950/40 text-white rounded-2xl p-5 shadow-xl border border-slate-700/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <h3 class="font-bold text-sm">Hasil Prompt Siap Pakai</h3>
+                        </div>
+                        <span id="targetBadge"
+                            class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 border border-violet-500/30">Midjourney</span>
+                    </div>
+
+                    <!-- Box Prompt Utama -->
+                    <div class="relative">
+                        <textarea id="outputPrompt" readonly rows="8"
+                            class="w-full p-4 rounded-xl bg-black/40 border border-white/10 text-slate-100 text-sm leading-relaxed font-mono focus:outline-none resize-none"
+                            placeholder="Prompt akan muncul otomatis saat Anda mengisi formulir..."></textarea>
+                    </div>
+
+                    <!-- Daftar Prompt Per Slide (Khusus Mode Carousel) -->
+                    <div id="multiSlideContainer" class="mt-3 space-y-2 max-h-64 overflow-y-auto pr-1 hidden">
+                        <!-- Kartu prompt tiap slide dirender di sini -->
+                    </div>
+
+                    <!-- Kartu Blueprint Strategi Carousel (Menjawab semua pertanyaan desain & copywriting) -->
+                    <div id="carouselStrategyCard"
+                        class="mt-3 p-3.5 rounded-xl bg-violet-950/60 border border-violet-500/30 hidden space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-violet-300 flex items-center gap-1.5">
+                                <i class="ph-fill ph-blueprint text-violet-400"></i> Blueprint Desain & Copywriting
+                                Carousel
+                            </h4>
+                            <button type="button" id="copyBlueprintBtn"
+                                class="text-[10px] font-bold px-2 py-1 rounded-md bg-violet-600/60 hover:bg-violet-500 text-white transition">
+                                Salin Blueprint
+                            </button>
+                        </div>
+                        <div id="carouselStrategyContent"
+                            class="text-[11px] text-slate-200 space-y-1.5 leading-relaxed">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Box Negative Prompt (Khusus SD/Leonardo) -->
+                    <div id="negativePromptBox" class="mt-3 hidden">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-1">Negative
+                            Prompt (Hindari Elemen Ini)</label>
+                        <textarea id="negativePrompt" readonly rows="2"
+                            class="w-full p-3 rounded-xl bg-rose-950/30 border border-rose-500/20 text-rose-200 text-xs font-mono focus:outline-none resize-none">blurry, low quality, distorted, bad anatomy, watermark, ugly typography, cluttered, messy background, oversaturated, amateur</textarea>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button id="copyBtn"
+                            class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-violet-600/30">
+                            <i class="ph-bold ph-copy text-lg"></i> Salin Prompt
+                        </button>
+                        <button id="saveBtn"
+                            class="col-span-2 sm:col-span-1 py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 transition border border-white/10">
+                            <i class="ph-bold ph-bookmark-simple text-lg"></i> Simpan Riwayat
+                        </button>
+                    </div>
+
+                    <!-- Tombol Pintas ke AI Generator -->
+                    <div class="mt-5 pt-4 border-t border-white/10">
+                        <p class="text-[11px] text-slate-400 mb-2 font-medium">Buka AI Image Generator (Tab Baru):</p>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="https://ideogram.ai" target="_blank"
+                                class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium transition">Ideogram
+                                (Bagus Teks)</a>
+                            <a href="https://www.bing.com/images/create" target="_blank"
+                                class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium transition">Bing
+                                / DALL-E 3 (Gratis)</a>
+                            <a href="https://app.leonardo.ai" target="_blank"
+                                class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-medium transition">Leonardo
+                                AI</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips Singkat -->
+                <div
+                    class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-4 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                    <p class="font-bold flex items-center gap-1.5 mb-1"><i
+                            class="ph-fill ph-lightbulb text-amber-500"></i> Tips Kreator & Founder (18–28 thn):</p>
+                    <p>Untuk <b>Clipper & Thumbnail</b>, gunakan ekspresi wajah yang kuat & kontras warna tinggi agar
+                        <i>stop-scroll rate</i> naik. Untuk <b>Personal Branding</b>, centang opsi <i>ruang kosong
+                            (negative space)</i> agar mudah diberi teks hook di CapCut/Canva.</p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal / Drawer Riwayat -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div id="historyBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <!-- Panel -->
+        <div
+            class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="ph-bold ph-clock-counter-clockwise text-violet-500"></i> Riwayat Prompt Tersimpan
+                </h3>
+                <button id="closeHistoryBtn"
+                    class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <!-- Daftar riwayat akan dirender di sini -->
+            </div>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <span class="text-xs text-slate-500">Tersimpan otomatis di perangkat Anda</span>
+                <button id="clearHistoryBtn" class="text-xs font-semibold text-rose-500 hover:underline">Hapus
+                    Semua</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <i class="ph-fill ph-check-circle text-emerald-400 dark:text-emerald-600 text-lg"></i>
+        <span id="toastMsg">Prompt berhasil disalin!</span>
+    </div>
+
+    <script>
+        // State Aplikasi
+        let selectedAssetType = "viral YouTube/Reels thumbnail design, high click-through rate";
+        const STORAGE_KEY = "promptcraft_marketing_history_v1";
+
+        // Element References
+        const els = {
+            subject: document.getElementById('subjectInput'),
+            textInImg: document.getElementById('textInImageInput'),
+            style: document.getElementById('styleSelect'),
+            bg: document.getElementById('bgSelect'),
+            lighting: document.getElementById('lightingSelect'),
+            color: document.getElementById('colorInput'),
+            angle: document.getElementById('angleSelect'),
+            aiTarget: document.getElementById('aiTargetSelect'),
+            ratio: document.getElementById('ratioSelect'),
+            copySpace: document.getElementById('copySpaceCheck'),
+            carouselBox: document.getElementById('carouselOptionsBox'),
+            slideCount: document.getElementById('slideCountSelect'),
+            imgPlacement: document.getElementById('imgPlacementSelect'),
+            imgPosition: document.getElementById('imgPositionSelect'),
+            typo: document.getElementById('typoSelect'),
+            tone: document.getElementById('toneSelect'),
+            hookMode: document.getElementById('hookModeSelect'),
+            ctaMode: document.getElementById('ctaModeSelect'),
+            multiSlideContainer: document.getElementById('multiSlideContainer'),
+            carouselStrategyCard: document.getElementById('carouselStrategyCard'),
+            carouselStrategyContent: document.getElementById('carouselStrategyContent'),
+            copyBlueprintBtn: document.getElementById('copyBlueprintBtn'),
+            output: document.getElementById('outputPrompt'),
+            negBox: document.getElementById('negativePromptBox'),
+            targetBadge: document.getElementById('targetBadge'),
+            copyBtn: document.getElementById('copyBtn'),
+            saveBtn: document.getElementById('saveBtn'),
+            resetBtn: document.getElementById('resetFormBtn'),
+            themeToggle: document.getElementById('themeToggle'),
+            historyModal: document.getElementById('historyModal'),
+            openHistoryBtn: document.getElementById('openHistoryBtn'),
+            closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+            historyBackdrop: document.getElementById('historyBackdrop'),
+            historyList: document.getElementById('historyList'),
+            historyBadge: document.getElementById('historyBadge'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toastMsg')
+        };
+
+        // Fungsi Menampilkan Notifikasi Toast (Tanpa alert)
+        function showToast(message) {
+            els.toastMsg.textContent = message;
+            els.toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            setTimeout(() => {
+                els.toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 2200);
+        }
+
+        // Fungsi Utama Meracik Prompt
+        function generatePrompt() {
+            const subject = els.subject.value.trim() || "[tulis nama produk atau subjek Anda]";
+            const textInImg = els.textInImg.value.trim();
+            const style = els.style.value;
+            const bg = els.bg.value;
+            const lighting = els.lighting.value;
+            const color = els.color.value.trim();
+            const angle = els.angle.value;
+            const target = els.aiTarget.value;
+            const ratio = els.ratio.value;
+            const hasCopySpace = els.copySpace.checked;
+
+            const isCarousel = selectedAssetType.toLowerCase().includes("carousel");
+            if (isCarousel) {
+                els.carouselBox.classList.remove('hidden');
+            } else {
+                els.carouselBox.classList.add('hidden');
+            }
+
+            let baseParts = [];
+
+            // Pembuka
+            baseParts.push(`${style}`);
+            baseParts.push(angle);
+            baseParts.push(bg);
+            baseParts.push(lighting);
+
+            // Warna
+            if (color) {
+                baseParts.push(`${color} color palette`);
+            }
+
+            // Ruang Kosong untuk Copywriting
+            if (hasCopySpace) {
+                baseParts.push("clean composition with generous negative space for ad copy and logo placement");
+            }
+
+            // Booster Kualitas Komersial
+            baseParts.push("professional digital marketing quality, sharp focus, ultra-detailed, high resolution 8k, visually striking");
+
+            // Suffix Target AI
+            let suffix = "";
+            if (target === "midjourney") {
+                suffix = ` --ar ${ratio} --v 6.1 --style raw`;
+                els.targetBadge.textContent = "Midjourney v6.1";
+                els.negBox.classList.add('hidden');
+            } else if (target === "sd") {
+                els.targetBadge.textContent = "SD / Leonardo";
+                els.negBox.classList.remove('hidden');
+            } else {
+                suffix = `. Aspect ratio ${ratio}.`;
+                els.targetBadge.textContent = "Universal / Flux / Ideogram";
+                els.negBox.classList.add('hidden');
+            }
+
+            const totalSlides = isCarousel ? parseInt(els.slideCount.value, 10) : 1;
+
+            if (totalSlides > 1) {
+                // Mode Multi-Slide Carousel
+                const slides = buildCarouselSlides(totalSlides, subject, textInImg, baseParts, suffix);
+                els.output.value = slides.map(s => `[${s.label}]\n${s.prompt}`).join('\n\n---\n\n');
+                els.output.rows = 6;
+
+                // Tampilkan tombol salin per slide
+                els.multiSlideContainer.classList.remove('hidden');
+                els.multiSlideContainer.innerHTML = slides.map((s, idx) => `
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold text-violet-300">${s.label}</p>
+                            <p class="text-[10px] text-slate-300 truncate font-mono">${escapeHtml(s.prompt)}</p>
+                        </div>
+                        <button type="button" onclick="copySingleSlide(${idx})" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-violet-600/80 hover:bg-violet-500 text-white text-[10px] font-bold transition">
+                            Salin
+                        </button>
+                    </div>
+                `).join('');
+                window._currentCarouselSlides = slides;
+
+                // Render Blueprint Strategi Carousel
+                renderCarouselBlueprint(totalSlides);
+                els.carouselStrategyCard.classList.remove('hidden');
+            } else {
+                // Mode 1 Gambar Tunggal
+                let singleParts = [`${selectedAssetType} of ${subject}`];
+                if (textInImg) {
+                    singleParts.push(`featuring bold stylish typography text reading "${textInImg}"`);
+                }
+                singleParts = singleParts.concat(baseParts);
+                els.output.value = singleParts.join(", ") + suffix;
+                els.output.rows = 8;
+                els.multiSlideContainer.classList.add('hidden');
+                els.carouselStrategyCard.classList.add('hidden');
+                window._currentCarouselSlides = null;
+            }
+        }
+
+        // Helper Render Kartu Blueprint Strategi Carousel
+        function renderCarouselBlueprint(totalSlides) {
+            const placementVal = els.imgPlacement.value;
+            const placementText = placementVal === 'all'
+                ? `Slide 1 s/d ${totalSlides} (Semua Slide pakai visual pendukung)`
+                : placementVal === 'cover_cta'
+                    ? `Slide 1 (Cover) & Slide ${totalSlides} (CTA). Slide isi fokus ke teks bersih.`
+                    : `Hanya Slide 1 (Cover Utama). Slide 2–${totalSlides} fokus ke teks & ikon simpel.`;
+
+            const posLabel = els.imgPosition.options[els.imgPosition.selectedIndex].text;
+            const typoLabel = els.typo.value;
+            const toneLabel = els.tone.value;
+            const hookLabel = els.hookMode.value;
+            const ctaLabel = els.ctaMode.value;
+
+            els.carouselStrategyContent.innerHTML = `
+                <p><span class="text-violet-300 font-semibold">• Penempatan Gambar:</span> ${placementText}</p>
+                <p><span class="text-violet-300 font-semibold">• Posisi Gambar:</span> ${posLabel}</p>
+                <p><span class="text-violet-300 font-semibold">• Rekomendasi Tipografi:</span> ${typoLabel}</p>
+                <p><span class="text-violet-300 font-semibold">• Gaya Penyampaian:</span> ${toneLabel}</p>
+                <p><span class="text-violet-300 font-semibold">• Mode Hook (Slide 1):</span> ${hookLabel}</p>
+                <p><span class="text-violet-300 font-semibold">• Strategi CTA (Slide ${totalSlides}):</span> ${ctaLabel}</p>
+            `;
+
+            window._currentBlueprintText = [
+                `BLUEPRINT CAROUSEL (${totalSlides} SLIDE)`,
+                `- Penempatan Gambar: ${placementText}`,
+                `- Posisi Gambar: ${posLabel}`,
+                `- Tipografi: ${typoLabel}`,
+                `- Gaya Penyampaian: ${toneLabel}`,
+                `- Mode Hook (Slide 1): ${hookLabel}`,
+                `- Strategi CTA (Slide ${totalSlides}): ${ctaLabel}`
+            ].join('\n');
+        }
+
+        // Helper Membuat Rangkaian Slide Carousel yang Konsisten
+        function buildCarouselSlides(count, subject, textInImg, baseParts, suffix) {
+            const slides = [];
+            const placement = els.imgPlacement.value;
+            const position = els.imgPosition.value;
+
+            const posInstructionMap = {
+                bottom: "main visual placed at the bottom third of the frame, clean empty header space at top for headline text",
+                top: "main visual placed at the top third of the frame, clean empty space at bottom for headline text",
+                center: "centered focal composition with balanced negative space around for text overlay",
+                split: "split layout composition, main visual placed on the right half, clean uncluttered left half for readable text"
+            };
+            const posPrompt = posInstructionMap[position] || posInstructionMap.bottom;
+
+            for (let i = 1; i <= count; i++) {
+                let role = "";
+                let slideParts = [];
+                const useSubjectImage =
+                    placement === 'all' ||
+                    (placement === 'cover_only' && i === 1) ||
+                    (placement === 'cover_cta' && (i === 1 || i === count));
+
+                if (i === 1) {
+                    role = `Slide 1/${count} (COVER / HOOK)`;
+                    slideParts.push(`${selectedAssetType}, eye-catching hook cover slide, ${posPrompt}, featuring ${subject}`);
+                    if (textInImg) {
+                        slideParts.push(`featuring bold stylish typography text reading "${textInImg}"`);
+                    }
+                } else if (i === count) {
+                    role = `Slide ${i}/${count} (PENUTUP / CTA)`;
+                    if (useSubjectImage) {
+                        slideParts.push(`${selectedAssetType}, closing call-to-action slide, ${posPrompt}, matching visual theme of ${subject}, clean area for CTA badge`);
+                    } else {
+                        slideParts.push(`${selectedAssetType}, clean minimalist closing call-to-action background slide, subtle matching color accents, wide uncluttered center area for CTA text`);
+                    }
+                } else {
+                    role = `Slide ${i}/${count} (ISI / POIN ${i - 1})`;
+                    if (useSubjectImage) {
+                        slideParts.push(`${selectedAssetType}, content slide ${i - 1}, ${posPrompt}, consistent series design matching ${subject}`);
+                    } else {
+                        slideParts.push(`${selectedAssetType}, clean minimalist text-focused background slide ${i - 1}, subtle decorative corners matching series theme, wide uncluttered center for readable educational copy`);
+                    }
+                }
+
+                slideParts = slideParts.concat(baseParts);
+                slides.push({
+                    label: role,
+                    prompt: slideParts.join(", ") + suffix
+                });
+            }
+            return slides;
+        }
+
+        // Salin 1 Slide Spesifik
+        window.copySingleSlide = function (index) {
+            if (!window._currentCarouselSlides || !window._currentCarouselSlides[index]) return;
+            const slide = window._currentCarouselSlides[index];
+            const temp = document.createElement('textarea');
+            temp.value = slide.prompt;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`${slide.label} disalin!`);
+        };
+
+        // Konfigurasi Role & Pilihan Visual Masing-Masing Role
+        let activeRole = 'clipper';
+        let activeVisualId = null;
+
+        const ROLE_CONFIGS = {
+            edukator: {
+                name: "Content Creator / Edukator",
+                defaultAsset: "modern educational Instagram carousel slide design, clean infographic layout",
+                defaultRatio: "4:5",
+                defaultCopySpace: true,
+                subjectPlaceholder: "Contoh: ikon 3D otak, lampu ide, grafik pertumbuhan, buku terbuka...",
+                styles: [
+                    { value: "clean minimalist modern Scandinavian design, lots of negative space", label: "Minimalis Bersih (Banyak Ruang Kosong)" },
+                    { value: "sleek 3D infographic icon render, soft matte claymorphism style", label: "3D Infografis / Claymorphism Lembut" },
+                    { value: "flat vector graphic illustration, modern corporate educational design", label: "Ilustrasi Vektor Flat Modern" },
+                    { value: "isometric 3D educational diagram aesthetic, crisp clean lines", label: "Isometrik Edukasi 3D" }
+                ],
+                backgrounds: [
+                    { value: "clean solid pastel studio backdrop with subtle soft shadows", label: "Studio Polos Pastel Bersih" },
+                    { value: "soft modern gradient background with subtle geometric grid lines", label: "Gradien Lembut + Grid Halus" },
+                    { value: "minimalist bright study desk workspace with neat stationery", label: "Meja Belajar / Workspace Rapi" },
+                    { value: "warm cream paper texture background with delicate leaf shadows", label: "Kertas Krem Hangat + Bayangan" }
+                ],
+                lightings: [
+                    { value: "bright even commercial lighting, crisp and clear", label: "Terang Merata & Jernih (Crisp)" },
+                    { value: "soft ambient studio lighting, gentle diffused shadows", label: "Soft Ambient Studio" },
+                    { value: "golden hour warm sunlight casting long aesthetic shadows", label: "Golden Hour Hangat" }
+                ],
+                angles: [
+                    { value: "eye-level hero shot", label: "Sejajar Mata (Seimbang)" },
+                    { value: "isometric 3/4 view", label: "Isometrik 3/4 View" },
+                    { value: "top-down flat lay photography", label: "Top-Down / Flat Lay (Dari Atas)" }
+                ],
+                visualPresets: [
+                    {
+                        id: "edu_infografis",
+                        icon: "📊",
+                        label: "Infografis 3D Bersih",
+                        desc: "Rapi untuk slide edukasi",
+                        assetType: "modern educational Instagram carousel slide design, clean infographic layout",
+                        style: "sleek 3D infographic icon render, soft matte claymorphism style",
+                        bg: "clean solid pastel studio backdrop with subtle soft shadows",
+                        lighting: "bright even commercial lighting, crisp and clear",
+                        angle: "eye-level hero shot",
+                        color: "clean white, deep navy blue, and vibrant mint green",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "clean flat 3D icons of brain, lightbulb, growth chart, and open book arranged neatly around a central reading area",
+                        sampleText: "5 SKILL WAJIB 2026"
+                    },
+                    {
+                        id: "edu_vektor",
+                        icon: "🎨",
+                        label: "Vektor Tech Modern",
+                        desc: "Ilustrasi flat + grid halus",
+                        assetType: "modern educational Instagram carousel slide design, clean infographic layout",
+                        style: "flat vector graphic illustration, modern corporate educational design",
+                        bg: "soft modern gradient background with subtle geometric grid lines",
+                        lighting: "soft ambient studio lighting, gentle diffused shadows",
+                        angle: "isometric 3/4 view",
+                        color: "electric violet, soft indigo, and crisp white",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "modern flat vector illustration of digital workflow nodes, laptop, and productivity dashboard",
+                        sampleText: "FRAMEWORK PRODUKTIF"
+                    },
+                    {
+                        id: "edu_quotes",
+                        icon: "💬",
+                        label: "Quote Estetik Tenang",
+                        desc: "Hangat & minimalis",
+                        assetType: "minimalist aesthetic quote Instagram carousel slide, elegant typography background",
+                        style: "clean minimalist modern Scandinavian design, lots of negative space",
+                        bg: "warm cream paper texture background with delicate leaf shadows",
+                        lighting: "golden hour warm sunlight casting long aesthetic shadows",
+                        angle: "top-down flat lay photography",
+                        color: "warm cream, beige, soft taupe, and espresso brown",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "calm aesthetic morning coffee cup next to an open journal with delicate sunlight shadows from monstera leaves",
+                        sampleText: "START BEFORE YOU ARE READY"
+                    }
+                ]
+            },
+            berita: {
+                name: "Media / Portal Berita",
+                defaultAsset: "editorial breaking news and information Instagram carousel slide design, bold headline layout",
+                defaultRatio: "4:5",
+                defaultCopySpace: true,
+                subjectPlaceholder: "Contoh: kolase berita digital, mikrofon redaksi, grafik ekonomi...",
+                styles: [
+                    { value: "editorial breaking news collage, sharp high-contrast journalism style", label: "Editorial Breaking News Tajam" },
+                    { value: "dramatic cinematic photojournalism, high contrast, chiaroscuro", label: "Fotojurnalistik Sinematik" },
+                    { value: "clean minimalist digital newspaper typography layout, modern press", label: "Koran Digital Minimalis Tegas" },
+                    { value: "dark futuristic data journalism visualization, glowing HUD accents", label: "Visualisasi Data Berita Gelap" }
+                ],
+                backgrounds: [
+                    { value: "dramatic dark moody background with subtle newsroom grid lines", label: "Gelap Dramatis + Grid Berita" },
+                    { value: "modern metropolitan city skyline silhouette at dusk with bokeh", label: "Siluet Kota Modern (Senja)" },
+                    { value: "clean off-white editorial paper backdrop with subtle halftone texture", label: "Kertas Editorial Putih Bersih" },
+                    { value: "glass newsroom studio with blurred digital screens in background", label: "Studio Redaksi Modern (Blur)" }
+                ],
+                lightings: [
+                    { value: "dramatic cinematic lighting, high contrast, chiaroscuro", label: "Sinematik Kontras Tinggi" },
+                    { value: "sharp editorial spotlight with dark vignette edges", label: "Spotlight Redaksi Tegas" },
+                    { value: "bright even press studio lighting, crisp and authoritative", label: "Terang Press Studio" }
+                ],
+                angles: [
+                    { value: "eye-level hero shot", label: "Sejajar Mata (Editorial)" },
+                    { value: "low-angle shot making the subject look grand and authoritative", label: "Low Angle (Berwibawa)" },
+                    { value: "wide establishing editorial shot", label: "Wide Establishing Shot" }
+                ],
+                visualPresets: [
+                    {
+                        id: "news_breaking",
+                        icon: "🚨",
+                        label: "Breaking News Merah",
+                        desc: "Kontras tinggi & mendesak",
+                        assetType: "editorial breaking news and information Instagram carousel slide design, bold headline layout",
+                        style: "editorial breaking news collage, sharp high-contrast journalism style",
+                        bg: "dramatic dark moody background with subtle newsroom grid lines",
+                        lighting: "dramatic cinematic lighting, high contrast, chiaroscuro",
+                        angle: "eye-level hero shot",
+                        color: "bold crimson red, stark white, and charcoal black",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "modern digital media editorial collage, sleek newspaper texture accents, subtle glowing grid lines, and a dramatic focal silhouette",
+                        sampleText: "BREAKING NEWS"
+                    },
+                    {
+                        id: "news_koran",
+                        icon: "🗞️",
+                        label: "Editorial Koran Bersih",
+                        desc: "Gaya majalah & opini",
+                        assetType: "editorial breaking news and information Instagram carousel slide design, bold headline layout",
+                        style: "clean minimalist digital newspaper typography layout, modern press",
+                        bg: "clean off-white editorial paper backdrop with subtle halftone texture",
+                        lighting: "bright even press studio lighting, crisp and authoritative",
+                        angle: "eye-level hero shot",
+                        color: "off-white, ink black, and muted cobalt blue",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "minimalist editorial illustration of global economy charts and city skyline cutout on textured newsprint",
+                        sampleText: "FAKTA & ANALISIS"
+                    },
+                    {
+                        id: "news_investigasi",
+                        icon: "🔍",
+                        label: "Investigasi Sinematik",
+                        desc: "Gelap, serius & mendalam",
+                        assetType: "editorial breaking news and information Instagram carousel slide design, bold headline layout",
+                        style: "dramatic cinematic photojournalism, high contrast, chiaroscuro",
+                        bg: "modern metropolitan city skyline silhouette at dusk with bokeh",
+                        lighting: "sharp editorial spotlight with dark vignette edges",
+                        angle: "low-angle shot making the subject look grand and authoritative",
+                        color: "deep slate blue, amber gold, and shadow black",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "dramatic silhouette of a journalist overlooking a rainy night city with glowing financial district lights",
+                        sampleText: "LAPORAN KHUSUS"
+                    }
+                ]
+            },
+            clipper: {
+                name: "Clipper / Shorts & Reels",
+                defaultAsset: "viral YouTube/Reels thumbnail design, high click-through rate",
+                defaultRatio: "9:16",
+                defaultCopySpace: true,
+                subjectPlaceholder: "Contoh: podcaster ekspresi kaget di depan mic, gamer, reaksi viral...",
+                styles: [
+                    { value: "viral YouTube/Reels thumbnail style, expressive subject with glowing outline", label: "Thumbnail Viral + Glow Outline" },
+                    { value: "dramatic cinematic lighting, high contrast, ultra-sharp facial detail", label: "Sinematik Kontras Tinggi (Dark)" },
+                    { value: "bold pop art comic thumbnail style, vibrant energetic colors", label: "Pop Art / Berani & Enerjik" },
+                    { value: "futuristic cyberpunk neon aesthetic, glossy metallic accents", label: "Futuristik Neon RGB" }
+                ],
+                backgrounds: [
+                    { value: "dramatic dark moody studio background with floating dust and neon rim", label: "Studio Gelap + Neon Rim" },
+                    { value: "dark podcast studio setup with RGB LED strips and acoustic panels", label: "Setup Podcast / Gaming RGB" },
+                    { value: "high-contrast bright red and yellow burst background with motion blur", label: "Burst Merah/Kuning High-CTR" },
+                    { value: "mysterious dark blurred room with glowing money or chart icons", label: "Ruang Gelap Misterius (Blur)" }
+                ],
+                lightings: [
+                    { value: "vibrant neon glow, colorful rim edge lighting", label: "Cahaya Neon Rim Light" },
+                    { value: "dramatic cinematic key light, high contrast shadows", label: "Key Light Tajam Kontras" },
+                    { value: "bright punchy studio lighting, crisp expressive skin tones", label: "Studio Terang Punchy" }
+                ],
+                angles: [
+                    { value: "macro close-up shot highlighting expressive face and eyes", label: "Close-Up Ekspresi Wajah" },
+                    { value: "dynamic wide action angle with slight dutch tilt", label: "Dynamic Action / Dutch Tilt" },
+                    { value: "eye-level hero shot", label: "Sejajar Mata (Hero Shot)" }
+                ],
+                visualPresets: [
+                    {
+                        id: "clip_podcast",
+                        icon: "🎙️",
+                        label: "Podcaster Viral Neon",
+                        desc: "Cocok untuk klip podcast",
+                        assetType: "viral YouTube/Reels thumbnail design, high click-through rate",
+                        style: "viral YouTube/Reels thumbnail style, expressive subject with glowing outline",
+                        bg: "dark podcast studio setup with RGB LED strips and acoustic panels",
+                        lighting: "vibrant neon glow, colorful rim edge lighting",
+                        angle: "macro close-up shot highlighting expressive face and eyes",
+                        color: "electric blue, neon yellow, and deep black",
+                        ratio: "9:16",
+                        copySpace: true,
+                        sampleSubject: "a charismatic young Indonesian podcaster speaking passionately into a studio microphone, shocked expressive face, glowing outline effect",
+                        sampleText: "RAHASIA VIRAL!"
+                    },
+                    {
+                        id: "clip_reaction",
+                        icon: "🔥",
+                        label: "Reaction High-CTR",
+                        desc: "Warna mencolok & ekspresif",
+                        assetType: "viral YouTube/Reels thumbnail design, high click-through rate",
+                        style: "bold pop art comic thumbnail style, vibrant energetic colors",
+                        bg: "high-contrast bright red and yellow burst background with motion blur",
+                        lighting: "bright punchy studio lighting, crisp expressive skin tones",
+                        angle: "dynamic wide action angle with slight dutch tilt",
+                        color: "bright crimson red, electric yellow, and stark white",
+                        ratio: "16:9",
+                        copySpace: true,
+                        sampleSubject: "an excited young creator pointing at the camera with wide eyes and jaw dropped reaction",
+                        sampleText: "KOK BISA?!"
+                    },
+                    {
+                        id: "clip_misteri",
+                        icon: "🕵️",
+                        label: "Storytelling Misteri",
+                        desc: "Gelap, sinematik & tegang",
+                        assetType: "viral YouTube/Reels thumbnail design, high click-through rate",
+                        style: "dramatic cinematic lighting, high contrast, ultra-sharp facial detail",
+                        bg: "dramatic dark moody studio background with floating dust and neon rim",
+                        lighting: "dramatic cinematic key light, high contrast shadows",
+                        angle: "eye-level hero shot",
+                        color: "deep charcoal, cold cyan, and blood orange",
+                        ratio: "9:16",
+                        copySpace: true,
+                        sampleSubject: "mysterious silhouetted speaker half-lit in a dark room with glowing data particles around",
+                        sampleText: "TERBONGKAR"
+                    }
+                ]
+            },
+            branding: {
+                name: "Personal Branding / Founder",
+                defaultAsset: "aesthetic personal branding portrait for social media",
+                defaultRatio: "4:5",
+                defaultCopySpace: true,
+                subjectPlaceholder: "Contoh: founder muda memakai blazer kasual memegang kopi & laptop...",
+                styles: [
+                    { value: "ultra-realistic editorial magazine photography, shot on DSLR 85mm lens", label: "Fotorealistis Editorial (DSLR 85mm)" },
+                    { value: "luxury high-end executive branding aesthetic, refined and sophisticated", label: "Mewah & Berwibawa (Executive)" },
+                    { value: "clean minimalist modern Scandinavian portrait, lots of negative space", label: "Minimalis Bersih & Modern" },
+                    { value: "warm authentic candid storytelling photography, natural film grain", label: "Candid Storytelling Hangat" }
+                ],
+                backgrounds: [
+                    { value: "wooden rustic table with warm cozy cafe ambiance and soft bokeh", label: "Kafe Kayu Hangat (Cozy)" },
+                    { value: "modern glass executive office overlooking city skyline with soft bokeh", label: "Kantor Kaca Modern & Kota" },
+                    { value: "minimalist neutral studio backdrop in warm beige or charcoal gray", label: "Studio Polos Netral (Krem/Abu)" },
+                    { value: "architectural concrete library workspace with warm accent lamps", label: "Ruang Kerja / Perpustakaan" }
+                ],
+                lightings: [
+                    { value: "golden hour warm sunlight casting long aesthetic shadows", label: "Golden Hour Hangat" },
+                    { value: "softbox studio Rembrandt lighting, flattering skin tones", label: "Softbox Studio (Rembrandt)" },
+                    { value: "soft natural window daylight, clean and airy", label: "Cahaya Jendela Alami" }
+                ],
+                angles: [
+                    { value: "eye-level hero shot", label: "Sejajar Mata (Portrait)" },
+                    { value: "low-angle shot making the founder look confident and inspiring", label: "Low Angle (Berwibawa)" },
+                    { value: "candid three-quarter medium shot", label: "Candid 3/4 Medium Shot" }
+                ],
+                visualPresets: [
+                    {
+                        id: "brand_cafe",
+                        icon: "☕",
+                        label: "Founder di Kafe",
+                        desc: "Hangat, akrab & profesional",
+                        assetType: "aesthetic personal branding portrait for social media",
+                        style: "ultra-realistic editorial magazine photography, shot on DSLR 85mm lens",
+                        bg: "wooden rustic table with warm cozy cafe ambiance and soft bokeh",
+                        lighting: "golden hour warm sunlight casting long aesthetic shadows",
+                        angle: "eye-level hero shot",
+                        color: "warm earth tones, beige, espresso brown, and clean white",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "a confident young Asian entrepreneur in smart casual blazer holding a coffee cup and laptop, candid warm smile",
+                        sampleText: ""
+                    },
+                    {
+                        id: "brand_exec",
+                        icon: "🏢",
+                        label: "CEO / Executive Studio",
+                        desc: "Berwibawa & high-end",
+                        assetType: "aesthetic personal branding portrait for social media",
+                        style: "luxury high-end executive branding aesthetic, refined and sophisticated",
+                        bg: "modern glass executive office overlooking city skyline with soft bokeh",
+                        lighting: "softbox studio Rembrandt lighting, flattering skin tones",
+                        angle: "low-angle shot making the founder look confident and inspiring",
+                        color: "charcoal black, crisp white, and muted gold",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "a sharp-dressed startup founder standing with arms crossed in a modern glass office, confident calm expression",
+                        sampleText: ""
+                    },
+                    {
+                        id: "brand_minimal",
+                        icon: "🤍",
+                        label: "Studio Minimalis Bersih",
+                        desc: "Fokus penuh pada figur",
+                        assetType: "aesthetic personal branding portrait for social media",
+                        style: "clean minimalist modern Scandinavian portrait, lots of negative space",
+                        bg: "minimalist neutral studio backdrop in warm beige or charcoal gray",
+                        lighting: "soft natural window daylight, clean and airy",
+                        angle: "candid three-quarter medium shot",
+                        color: "warm ivory, sand beige, and slate gray",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "a thoughtful creative director in a tailored linen shirt sitting on a minimalist stool looking slightly off-camera",
+                        sampleText: ""
+                    }
+                ]
+            },
+            influencer: {
+                name: "Lifestyle Influencer",
+                defaultAsset: "authentic Gen-Z influencer lifestyle photography",
+                defaultRatio: "9:16",
+                defaultCopySpace: false,
+                subjectPlaceholder: "Contoh: kreator stylish di rooftop kafe memotret dengan kamera mirrorless...",
+                styles: [
+                    { value: "authentic 35mm analog film photography aesthetic, subtle warm grain", label: "Film Analog 35mm Estetik" },
+                    { value: "clean minimalist modern Scandinavian lifestyle aesthetic", label: "Minimalis Skandinavia Bersih" },
+                    { value: "high-fashion editorial street style photography, crisp colors", label: "Editorial Fashion Street Style" },
+                    { value: "dreamy soft pastel aesthetic with delicate lens flare", label: "Dreamy Soft Pastel" }
+                ],
+                backgrounds: [
+                    { value: "trendy minimalist rooftop cafe at sunset with city view bokeh", label: "Rooftop Kafe Senja" },
+                    { value: "aesthetic urban street background with shallow depth of field bokeh", label: "Jalanan Kota (Urban Bokeh)" },
+                    { value: "sunlit minimalist aesthetic bedroom interior with indoor plants", label: "Kamar Minimalis + Tanaman" },
+                    { value: "breezy coastal beach boardwalk during golden hour", label: "Pantai / Outdoor Golden Hour" }
+                ],
+                lightings: [
+                    { value: "golden hour warm sunlight casting long aesthetic shadows", label: "Golden Hour Sun-Kissed" },
+                    { value: "soft diffused overcast daylight, smooth pastel tones", label: "Soft Diffused Daylight" },
+                    { value: "warm cozy evening ambient fairy lights and cafe glow", label: "Lampu Kafe Senja Hangat" }
+                ],
+                angles: [
+                    { value: "eye-level candid lifestyle shot", label: "Candid Sejajar Mata" },
+                    { value: "top-down flat lay photography", label: "Top-Down Flat Lay Estetik" },
+                    { value: "aesthetic mirror reflection POV shot", label: "Mirror / POV Lifestyle" }
+                ],
+                visualPresets: [
+                    {
+                        id: "inf_rooftop",
+                        icon: "🌇",
+                        label: "Rooftop Golden Hour",
+                        desc: "Estetik Gen-Z & natural",
+                        assetType: "authentic Gen-Z influencer lifestyle photography",
+                        style: "clean minimalist modern Scandinavian lifestyle aesthetic",
+                        bg: "trendy minimalist rooftop cafe at sunset with city view bokeh",
+                        lighting: "golden hour warm sunlight casting long aesthetic shadows",
+                        angle: "eye-level candid lifestyle shot",
+                        color: "soft pastel, warm sunlight, and sage green",
+                        ratio: "9:16",
+                        copySpace: false,
+                        sampleSubject: "a stylish young creator sitting at a trendy minimalist rooftop cafe taking aesthetic photos with a mirrorless camera",
+                        sampleText: ""
+                    },
+                    {
+                        id: "inf_street",
+                        icon: "📸",
+                        label: "Street Style 35mm",
+                        desc: "Kesan film analog kasual",
+                        assetType: "authentic Gen-Z influencer lifestyle photography",
+                        style: "authentic 35mm analog film photography aesthetic, subtle warm grain",
+                        bg: "aesthetic urban street background with shallow depth of field bokeh",
+                        lighting: "soft diffused overcast daylight, smooth pastel tones",
+                        angle: "eye-level candid lifestyle shot",
+                        color: "muted film tones, denim blue, cream, and terracotta",
+                        ratio: "4:5",
+                        copySpace: false,
+                        sampleSubject: "a fashionable lifestyle influencer walking across a crosswalk holding an iced matcha latte, natural candid motion",
+                        sampleText: ""
+                    },
+                    {
+                        id: "inf_flatlay",
+                        icon: "🥐",
+                        label: "Flat Lay Daily Routine",
+                        desc: "POV estetik meja & barang",
+                        assetType: "authentic Gen-Z influencer lifestyle photography",
+                        style: "dreamy soft pastel aesthetic with delicate lens flare",
+                        bg: "sunlit minimalist aesthetic bedroom interior with indoor plants",
+                        lighting: "warm cozy evening ambient fairy lights and cafe glow",
+                        angle: "top-down flat lay photography",
+                        color: "butter yellow, soft cream, sage, and rosewood",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "aesthetic flat lay of sunglasses, wireless headphones, croissant, skincare mist, and linen notebook on white sheets",
+                        sampleText: ""
+                    }
+                ]
+            },
+            pengusaha: {
+                name: "Pengusaha / Brand Produk",
+                defaultAsset: "high-converting e-commerce product photography",
+                defaultRatio: "4:5",
+                defaultCopySpace: true,
+                subjectPlaceholder: "Contoh: botol serum kaca mewah dengan pipet emas, tas kulit, kopi kemasan...",
+                styles: [
+                    { value: "ultra-realistic commercial product photography, shot on DSLR 85mm lens", label: "Fotografi Produk Studio (DSLR)" },
+                    { value: "sleek 3D product render, Octane Render, Cinema 4D style", label: "3D Render Produk (Octane/C4D)" },
+                    { value: "luxury high-end brand campaign aesthetic, premium and polished", label: "Kampanye Brand Mewah (Luxury)" },
+                    { value: "bold pop art commercial ad style, vibrant energetic colors", label: "Iklan Promo Berani & Ceria" }
+                ],
+                backgrounds: [
+                    { value: "on a smooth marble podium with water ripples and fresh leaves", label: "Podium Marmer & Alam" },
+                    { value: "clean solid pastel studio backdrop with subtle soft shadows", label: "Studio Polos Pastel" },
+                    { value: "floating in mid-air with dynamic splash of liquid and ingredients", label: "Melayang + Cipratan Dinamis" },
+                    { value: "vibrant gradient geometric shapes and abstract 3D podium", label: "Geometris & Podium 3D Abstrak" }
+                ],
+                lightings: [
+                    { value: "soft studio lighting, rim light, natural reflections", label: "Studio Lembut & Rim Light" },
+                    { value: "bright even commercial lighting, crisp and clear", label: "Terang Merata (Katalog)" },
+                    { value: "dramatic luxury spotlight with glossy specular highlights", label: "Spotlight Mewah Dramatis" }
+                ],
+                angles: [
+                    { value: "eye-level hero shot", label: "Sejajar Mata (Hero Product)" },
+                    { value: "macro close-up shot highlighting fine textures and details", label: "Macro Close-Up (Tekstur)" },
+                    { value: "isometric 3/4 view", label: "Isometrik 3/4 View" },
+                    { value: "top-down flat lay photography", label: "Top-Down Flat Lay Katalog" }
+                ],
+                visualPresets: [
+                    {
+                        id: "biz_marmer",
+                        icon: "🧴",
+                        label: "Podium Marmer Mewah",
+                        desc: "Skincare & produk premium",
+                        assetType: "high-converting e-commerce product photography",
+                        style: "ultra-realistic commercial product photography, shot on DSLR 85mm lens",
+                        bg: "on a smooth marble podium with water ripples and fresh leaves",
+                        lighting: "soft studio lighting, rim light, natural reflections",
+                        angle: "eye-level hero shot",
+                        color: "soft gold, white, and sage green",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "a luxury glass serum bottle with golden dropper, subtle water droplets on the bottle",
+                        sampleText: ""
+                    },
+                    {
+                        id: "biz_flashsale",
+                        icon: "⚡",
+                        label: "Promo Flash Sale 3D",
+                        desc: "Dinamis untuk iklan promo",
+                        assetType: "modern commercial advertising poster",
+                        style: "sleek 3D product render, Octane Render, Cinema 4D style",
+                        bg: "vibrant gradient geometric shapes and abstract 3D podium",
+                        lighting: "bright even commercial lighting, crisp and clear",
+                        angle: "isometric 3/4 view",
+                        color: "electric purple, vibrant orange, and yellow",
+                        ratio: "1:1",
+                        copySpace: false,
+                        sampleSubject: "3D shopping bags, floating discount tags, golden coins, gift boxes, and confetti exploding outward",
+                        sampleText: "FLASH SALE 50%"
+                    },
+                    {
+                        id: "biz_splash",
+                        icon: "💦",
+                        label: "Splash Dinamis F&B",
+                        desc: "Cipratan segar & berenergi",
+                        assetType: "high-converting e-commerce product photography",
+                        style: "luxury high-end brand campaign aesthetic, premium and polished",
+                        bg: "floating in mid-air with dynamic splash of liquid and ingredients",
+                        lighting: "dramatic luxury spotlight with glossy specular highlights",
+                        angle: "macro close-up shot highlighting fine textures and details",
+                        color: "fresh citrus orange, crystal clear, and deep emerald",
+                        ratio: "4:5",
+                        copySpace: true,
+                        sampleSubject: "a frosted beverage bottle floating mid-air surrounded by dynamic crystal water splashes and fresh citrus slices",
+                        sampleText: ""
+                    }
+                ]
+            }
+        };
+
+        // Helper isi <select> sesuai daftar opsi Role
+        function populateSelect(selectEl, options, selectedValue) {
+            selectEl.innerHTML = options.map(opt =>
+                `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`
+            ).join('');
+            if (selectedValue && options.some(o => o.value === selectedValue)) {
+                selectEl.value = selectedValue;
+            }
+        }
+
+        // Render Pilihan Visual Khusus Role
+        function renderRoleVisualPresets(roleKey) {
+            const config = ROLE_CONFIGS[roleKey];
+            const container = document.getElementById('roleVisualPresets');
+            const roleNameEl = document.getElementById('activeRoleName');
+            if (roleNameEl) roleNameEl.textContent = config.name;
+
+            container.innerHTML = config.visualPresets.map(vp => {
+                const isActive = activeVisualId === vp.id;
+                return `
+                    <button type="button" onclick="applyRoleVisual('${roleKey}', '${vp.id}')"
+                        class="visual-preset-btn text-left p-2.5 rounded-xl border transition ${isActive
+                        ? 'bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-500/20'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-violet-500 text-slate-700 dark:text-slate-200'}">
+                        <div class="flex items-center gap-1.5 font-bold text-xs mb-0.5">
+                            <span>${vp.icon}</span>
+                            <span class="truncate">${escapeHtml(vp.label)}</span>
+                        </div>
+                        <p class="text-[11px] leading-tight ${isActive ? 'text-violet-100' : 'text-slate-500 dark:text-slate-400'}">${escapeHtml(vp.desc)}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Pilih Role & Muat Pilihan Visualnya
+        window.selectRole = function (roleKey, silent = false) {
+            const config = ROLE_CONFIGS[roleKey];
+            if (!config) return;
+
+            activeRole = roleKey;
+
+            // Update tombol Role aktif
+            document.querySelectorAll('#roleGroup .role-btn').forEach(btn => {
+                const isMatch = btn.dataset.role === roleKey;
+                btn.classList.toggle('chip-active', isMatch);
+                btn.setAttribute('aria-checked', isMatch ? 'true' : 'false');
+            });
+
+            // Perbarui opsi visual di Card 2 sesuai Role
+            populateSelect(els.style, config.styles);
+            populateSelect(els.bg, config.backgrounds);
+            populateSelect(els.lighting, config.lightings);
+            populateSelect(els.angle, config.angles);
+
+            // Update placeholder subjek
+            els.subject.placeholder = config.subjectPlaceholder;
+
+            // Terapkan visual preset pertama milik role tersebut sebagai default
+            const firstVisual = config.visualPresets[0];
+            if (firstVisual) {
+                applyRoleVisual(roleKey, firstVisual.id, true);
+            } else {
+                activeVisualId = null;
+                setChip(config.defaultAsset);
+                els.ratio.value = config.defaultRatio;
+                els.copySpace.checked = config.defaultCopySpace;
+                renderRoleVisualPresets(roleKey);
+                generatePrompt();
+            }
+
+            if (!silent) {
+                showToast(`Role "${config.name}" aktif — pilihan visual diperbarui!`);
+            }
+        };
+
+        // Terapkan Pilihan Visual dari Role Aktif
+        window.applyRoleVisual = function (roleKey, visualId, fromRoleSwitch = false) {
+            const config = ROLE_CONFIGS[roleKey];
+            if (!config) return;
+            const vp = config.visualPresets.find(v => v.id === visualId);
+            if (!vp) return;
+
+            activeVisualId = vp.id;
+
+            if (vp.assetType) setChip(vp.assetType);
+            populateSelect(els.style, config.styles, vp.style);
+            populateSelect(els.bg, config.backgrounds, vp.bg);
+            populateSelect(els.lighting, config.lightings, vp.lighting);
+            populateSelect(els.angle, config.angles, vp.angle);
+
+            els.color.value = vp.color || "";
+            els.ratio.value = vp.ratio || config.defaultRatio;
+            els.copySpace.checked = typeof vp.copySpace === 'boolean' ? vp.copySpace : config.defaultCopySpace;
+
+            // Isi contoh subjek & teks jika user klik visual preset secara langsung atau subjek masih kosong
+            if (!fromRoleSwitch || !els.subject.value.trim()) {
+                if (vp.sampleSubject) els.subject.value = vp.sampleSubject;
+                if (typeof vp.sampleText === 'string') els.textInImg.value = vp.sampleText;
+            }
+
+            renderRoleVisualPresets(roleKey);
+            generatePrompt();
+
+            if (!fromRoleSwitch) {
+                showToast(`Visual "${vp.label}" diterapkan!`);
+            }
+        };
+
+        // Helper set chip active
+        function setChip(val) {
+            selectedAssetType = val;
+            document.querySelectorAll('#assetTypeGroup .chip-btn').forEach(btn => {
+                if (btn.dataset.val === val) {
+                    btn.classList.add('chip-active');
+                } else {
+                    btn.classList.remove('chip-active');
+                }
+            });
+        }
+
+        // Event Listeners untuk Chip Jenis Aset
+        document.querySelectorAll('#assetTypeGroup .chip-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setChip(btn.dataset.val);
+                generatePrompt();
+            });
+        });
+
+        // Event Listeners untuk semua input agar real-time update
+        [
+            els.subject, els.textInImg, els.style, els.bg, els.lighting, els.color,
+            els.angle, els.aiTarget, els.ratio, els.copySpace, els.slideCount,
+            els.imgPlacement, els.imgPosition, els.typo, els.tone, els.hookMode, els.ctaMode
+        ].forEach(el => {
+            el.addEventListener('input', generatePrompt);
+            el.addEventListener('change', generatePrompt);
+        });
+
+        // Salin Blueprint Strategi Carousel
+        els.copyBlueprintBtn.addEventListener('click', () => {
+            if (!window._currentBlueprintText) return;
+            const temp = document.createElement('textarea');
+            temp.value = window._currentBlueprintText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("Blueprint strategi carousel disalin!");
+        });
+
+        // Salin Prompt (menggunakan execCommand agar aman di semua WebView/iFrame)
+        els.copyBtn.addEventListener('click', () => {
+            els.output.select();
+            els.output.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast("Prompt berhasil disalin ke clipboard!");
+            } catch (err) {
+                showToast("Gagal menyalin, silakan salin manual.");
+            }
+        });
+
+        // Reset Form
+        els.resetBtn.addEventListener('click', () => {
+            els.subject.value = "";
+            els.textInImg.value = "";
+            els.color.value = "";
+            selectRole(activeRole, true);
+            showToast("Formulir direset");
+        });
+
+        // --- MANAJEMEN RIWAYAT (LOCALSTORAGE) ---
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveToHistory() {
+            const promptText = els.output.value.trim();
+            if (!promptText) return;
+            const history = getHistory();
+            const newItem = {
+                id: Date.now(),
+                title: els.subject.value.trim() || "Prompt Tanpa Judul",
+                target: els.aiTarget.value,
+                prompt: promptText,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+            };
+            history.unshift(newItem);
+            if (history.length > 30) history.pop(); // Maksimal 30 riwayat
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+            updateHistoryUI();
+            showToast("Disimpan ke riwayat!");
+        }
+
+        function updateHistoryUI() {
+            const history = getHistory();
+            els.historyBadge.textContent = history.length;
+
+            if (history.length === 0) {
+                els.historyList.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i class="ph ph-tray text-4xl mb-2 opacity-50"></i>
+                        <p class="text-sm">Belum ada riwayat tersimpan.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            els.historyList.innerHTML = history.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-xs line-clamp-1">${escapeHtml(item.title)}</h4>
+                        <span class="shrink-0 text-[10px] text-slate-400">${item.date}</span>
+                    </div>
+                    <p class="text-[11px] font-mono text-slate-600 dark:text-slate-300 line-clamp-3">${escapeHtml(item.prompt)}</p>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[10px] font-bold uppercase text-violet-600 dark:text-violet-400">${item.target}</span>
+                        <div class="flex gap-2">
+                            <button onclick="copyHistoryPrompt(${item.id})" class="px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 text-[11px] font-semibold hover:bg-violet-200 transition">Salin</button>
+                            <button onclick="deleteHistoryItem(${item.id})" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[11px] transition"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.copyHistoryPrompt = function (id) {
+            const item = getHistory().find(i => i.id === id);
+            if (!item) return;
+            const temp = document.createElement('textarea');
+            temp.value = item.prompt;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("Prompt dari riwayat disalin!");
+        };
+
+        window.deleteHistoryItem = function (id) {
+            const history = getHistory().filter(i => i.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+            updateHistoryUI();
+        };
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        els.saveBtn.addEventListener('click', saveToHistory);
+        els.clearHistoryBtn.addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            updateHistoryUI();
+            showToast("Semua riwayat dihapus");
+        });
+
+        // Modal Drawer Toggle
+        els.openHistoryBtn.addEventListener('click', () => els.historyModal.classList.remove('hidden'));
+        els.closeHistoryBtn.addEventListener('click', () => els.historyModal.classList.add('hidden'));
+        els.historyBackdrop.addEventListener('click', () => els.historyModal.classList.add('hidden'));
+
+        // Theme Toggle
+        els.themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Inisialisasi Awal
+        window.onload = () => {
+            selectRole(activeRole, true);
+            updateHistoryUI();
+        };
+    </script>
+</body>
+
+</html>
